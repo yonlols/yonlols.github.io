@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="forex / yon — luau developer. yon hub & solobound." />
+  <title>forex / yon · luau dev</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐱</text></svg>" />
+</head>
+<body>
+
+  <!-- floating cat memes background -->
+  <div class="cat-bg" id="catBg" aria-hidden="true"></div>
+
+  <!-- main card -->
+  <main class="card">
+    <!-- start screen -->
+    <section id="startScreen">
+      <h1 id="startTitle">forex / yon</h1>
+      <button class="start-btn" id="clickMeBtn">
+        <span>🐾</span> click me <span>🐾</span>
+      </button>
+      <p class="hint">(cat approved)</p>
+    </section>
+
+    <!-- info screen (filled from data.json) -->
+    <section id="infoScreen" class="info-section" hidden>
+      <h2 id="infoName"></h2>
+      <div class="pronounce" id="infoRole"></div>
+      <p class="bio" id="infoBio"></p>
+      <div class="project-badge" id="projectBadges"></div>
+      <div class="cat-meme-footer" id="catFooter"></div>
+    </section>
+  </main>
+
+  <!-- hidden youtube player -->
+  <div id="playerContainer"></div>
+
+  <!-- music toggle -->
+  <button id="musicToggle" aria-label="toggle music" hidden>
+    <span class="icon">🔇</span>
+    <span class="label">music off</span>
+  </button>
+
+  <script src="script.js"></script>
+</body>
+</html>
