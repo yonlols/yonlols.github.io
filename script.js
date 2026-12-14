@@ -13,7 +13,7 @@ async function loadData() {
       projects: ["🐱 yon hub", "😺 solobound"],
       footerCats: ["🐈", "meow", "🐈", "😹", "cat memes 4ever", "😹"],
       cats: ["🐱","😺","😸","😻","🐈","🐈‍⬛","😽","🐱‍👤","😺","🐱","😸","😻"],
-      music: { videoId: "ZsQskdZHc4s", title: "music · on" }
+      music: { file: "4ever.mp3", title: "4ever · clairo" }
     };
   }
 }
@@ -73,86 +73,53 @@ function renderInfo(data) {
   });
 }
 
-/* ---------- youtube music ---------- */
-let player = null;
-let playerReady = false;
-let isMuted = false;      // start unmuted (we'll try)
-let videoId = 'ZsQskdZHc4s';
+/* ---------- music (HTML5 audio) ---------- */
+const audio = document.getElementById('bgMusic');
+let isMuted = false;
 
-function startMusic() {
-  if (player) return;
-
-  const tag = document.createElement('script');
-  tag.src = "https://www.youtube.com/iframe_api";
-  document.head.appendChild(tag);
-
-  window.onYouTubeIframeAPIReady = function () {
-    player = new YT.Player('playerContainer', {
-      height: '1',
-      width: '1',
-      videoId: videoId,
-      playerVars: {
-        autoplay: 1,
-        mute: 0,              // try unmuted first
-        loop: 1,
-        playlist: videoId,
-        controls: 0,
-        showinfo: 0,
-        rel: 0,
-        modestbranding: 1,
-        playsinline: 1
-      },
-      events: {
-        onReady: (e) => {
-          playerReady = true;
-          // we're inside the user gesture chain (click me -> startMusic -> onReady),
-          // so unmuting + playing usually succeeds
-          e.target.unMute();
-          e.target.setVolume(90);
-          e.target.playVideo();
-          isMuted = false;
-          const btn = document.getElementById('musicToggle');
-          btn.querySelector('.icon').textContent = '🔊';
-          btn.querySelector('.label').textContent = 'music on';
-        },
-        onStateChange: (e) => {
-          if (e.data === YT.PlayerState.ENDED) {
-            player.seekTo(0);
-            player.playVideo();
-          }
-          // if browser paused it due to autoplay block, retry once
-          if (e.data === YT.PlayerState.PAUSED && !isMuted) {
-            setTimeout(() => {
-              try { player.playVideo(); } catch (_) {}
-            }, 300);
-          }
-        }
-      }
+function playMusic() {
+  // This is called directly inside the click handler → real user gesture → sound plays!
+  audio.volume = 0.9;
+  const p = audio.play();
+  if (p !== undefined) {
+    p.then(() => {
+      isMuted = false;
+      updateToggle(true);
+    }).catch(err => {
+      console.warn('autoplay blocked:', err);
+      isMuted = true;
+      updateToggle(false);
     });
-  };
+  }
+}
+
+function updateToggle(playing) {
+  const btn = document.getElementById('musicToggle');
+  const icon = btn.querySelector('.icon');
+  const label = btn.querySelector('.label');
+  if (playing) {
+    icon.textContent = '🔊';
+    label.textContent = 'music on';
+  } else {
+    icon.textContent = '🔇';
+    label.textContent = 'music off';
+  }
 }
 
 function setupMusicToggle() {
   const btn = document.getElementById('musicToggle');
-  const icon = btn.querySelector('.icon');
-  const label = btn.querySelector('.label');
-
   btn.addEventListener('click', () => {
-    if (!playerReady || !player) {
-      setTimeout(() => btn.click(), 300);
-      return;
-    }
-    if (isMuted) {
-      player.unMute();
-      player.setVolume(90);
-      isMuted = false;
-      icon.textContent = '🔊';
-      label.textContent = 'music on';
+    if (audio.paused) {
+      audio.play().then(() => {
+        isMuted = false;
+        updateToggle(true);
+      }).catch(err => {
+        console.warn('play failed:', err);
+      });
     } else {
-      player.mute();
+      audio.pause();
       isMuted = true;
-      icon.textContent = '🔇';
-      label.textContent = 'music off';
+      updateToggle(false);
     }
   });
 }
@@ -162,7 +129,10 @@ function setupMusicToggle() {
   const data = await loadData();
   renderCats(data.cats);
   renderInfo(data);
-  videoId = data.music.videoId;
+
+  // set audio source from data.json (fallback to 4ever.mp3)
+  const musicFile = (data.music && data.music.file) ? data.music.file : '4ever.mp3';
+  audio.querySelector('source').src = musicFile;
 
   const startScreen = document.getElementById('startScreen');
   const infoScreen = document.getElementById('infoScreen');
@@ -174,7 +144,7 @@ function setupMusicToggle() {
     startScreen.hidden = true;
     infoScreen.hidden = false;
     musicToggle.hidden = false;
-    startMusic();
+    playMusic(); // called synchronously → sound allowed
   });
 
   setupMusicToggle();
